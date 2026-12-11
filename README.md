@@ -1,2 +1,1 @@
-# VCD
-Vibe Coding Developer
+
