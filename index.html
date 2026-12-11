@@ -1,1096 +1,1155 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hy">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CSV to Database Online Converter | Free Database Tool</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- PapaParse for robust CSV parsing -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        mono: ['JetBrains Mono', 'monospace'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#f5f3ff',
-                            100: '#ede9fe',
-                            200: '#ddd6fe',
-                            300: '#c4b5fd',
-                            400: '#a78bfa',
-                            500: '#8b5cf6',
-                            600: '#635bff',
-                            700: '#4f46e5',
-                            800: '#3730a3',
-                            900: '#1e1b4b',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Custom Scrollbar for smooth data table and code blocks */
-        ::-webkit-scrollbar {
-            width: 8px;
-            height: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #f1f5f9;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #94a3b8;
-        }
-        .drag-active {
-            border-color: #635bff !important;
-            background-color: #f5f3ff !important;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Converter</title>
+  <style>
+    :root {
+      --bg-page: #111625;
+      --bg-card: #182032;
+      --border-card: #263147;
+      --bg-dropzone: #1f293a;
+      --bg-dropzone-hover: #253146;
+      --border-dashed: #4a5568;
+      --bg-btn: #252e42;
+      --border-btn: #38445c;
+      --bg-btn-hover: #2e3952;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-disabled: #1e3a73;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-disabled: #64748b;
+      --link-blue: #3b82f6;
+      --badge-bg: #1e3a8a;
+      --badge-text: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Armenian", Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+    }
+
+    .wrapper {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 14px;
+      padding: 12px 18px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-tab {
+      background-color: var(--bg-btn);
+      color: var(--text-muted);
+      border: 1px solid var(--border-btn);
+      border-radius: 9px;
+      padding: 9px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-tab:hover {
+      background-color: var(--bg-btn-hover);
+      color: var(--text-main);
+    }
+
+    .mode-tab.active {
+      background-color: var(--primary);
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .lang-switch {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--bg-page);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--border-card);
+    }
+
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 28px 30px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .dropzone {
+      background-color: var(--bg-dropzone);
+      border: 1.5px dashed var(--border-dashed);
+      border-radius: 12px;
+      padding: 44px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .dropzone:hover,
+    .dropzone.dragover {
+      background-color: var(--bg-dropzone-hover);
+      border-color: var(--primary);
+    }
+
+    .upload-icon {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .dropzone-main-text {
+      font-size: 15px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .dropzone-link {
+      color: var(--link-blue);
+      font-weight: 600;
+    }
+
+    .dropzone-sub-text {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .file-info {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: rgba(37, 99, 235, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      color: #93c5fd;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .format-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .format-grid.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .format-btn {
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      border-radius: 10px;
+      padding: 15px 12px;
+      color: var(--text-main);
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.18s ease;
+    }
+
+    .format-btn:hover {
+      background-color: var(--bg-btn-hover);
+      border-color: #4b5b7a;
+    }
+
+    .format-btn.active {
+      background-color: var(--primary);
+      border-color: #60a5fa;
+      color: #ffffff;
+      box-shadow: 0 0 0 1px #60a5fa;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .convert-btn {
+      flex: 1;
+      padding: 16px 20px;
+      border-radius: 10px;
+      border: none;
+      font-size: 15.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .convert-btn:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .convert-btn:disabled {
+      background-color: var(--primary-disabled);
+      color: var(--text-disabled);
+      cursor: not-allowed;
+    }
+
+    .clear-btn {
+      padding: 16px 22px;
+      border-radius: 10px;
+      border: 1px solid var(--border-btn);
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background-color: var(--bg-btn);
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .clear-btn:hover {
+      background-color: var(--bg-btn-hover);
+      border-color: #4b5b7a;
+    }
+
+    .result-box {
+      margin-top: 22px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+    }
+
+    .result-box.visible {
+      display: block;
+    }
+
+    .result-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: #93c5fd;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .action-btn {
+      background-color: var(--bg-btn);
+      border: 1px solid var(--border-btn);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background-color: var(--bg-btn-hover);
+    }
+
+    .action-btn.primary {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .action-btn.primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .result-preview {
+      width: 100%;
+      min-height: 170px;
+      max-height: 300px;
+      background-color: #0d121d;
+      border: 1px solid var(--border-card);
+      border-radius: 8px;
+      padding: 12px;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      resize: vertical;
+      white-space: pre;
+      overflow: auto;
+    }
+
+    .status-msg {
+      margin-top: 12px;
+      font-size: 13.5px;
+      color: #f87171;
+      display: none;
+    }
+
+    .status-msg.visible {
+      display: block;
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        padding: 20px 16px;
+      }
+
+      .format-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .format-grid.cols-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 480px) {
+      .format-grid,
+      .format-grid.cols-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .mode-tabs {
+        width: 100%;
+      }
+
+      .mode-tab {
+        flex: 1;
+        text-align: center;
+      }
+
+      .cta-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-600 selection:text-white">
+<body>
+  <div class="wrapper">
+    <div class="top-bar">
+      <div class="mode-tabs">
+        <button type="button" class="mode-tab active" id="tabToSql" data-mode="toSql"></button>
+        <button type="button" class="mode-tab" id="tabFromSql" data-mode="fromSql"></button>
+      </div>
+      <div class="lang-switch">
+        <button type="button" class="lang-btn active" data-lang="hy">Հայ</button>
+        <button type="button" class="lang-btn" data-lang="en">Eng</button>
+      </div>
+    </div>
 
-    <!-- Top Navigation Bar -->
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-                <div class="w-9 h-9 rounded-xl bg-brand-600 flex items-center justify-center text-white shadow-sm">
-                    <i data-lucide="database" class="w-5 h-5"></i>
-                </div>
-                <span class="font-bold text-xl tracking-tight text-slate-900">DataStack <span class="text-xs font-semibold uppercase tracking-wider bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full ml-1">Tools</span></span>
-            </div>
-            
-            <nav class="hidden md:flex items-center space-x-6 text-sm font-medium text-slate-600">
-                <a href="#converter-tool" class="text-brand-600 font-semibold">CSV to Database</a>
-                <a href="#how-it-works" class="hover:text-slate-900 transition-colors">How it Works</a>
-                <a href="#features" class="hover:text-slate-900 transition-colors">Features</a>
-                <a href="#faq" class="hover:text-slate-900 transition-colors">FAQ</a>
-            </nav>
+    <div class="card">
+      <div class="step-header">
+        <span class="step-badge">1</span>
+        <span class="step-title" id="step1Title"></span>
+      </div>
 
-            <div class="flex items-center space-x-3">
-                <button onclick="loadSampleCSV()" class="text-sm font-medium text-slate-600 hover:text-brand-600 px-3 py-2 rounded-lg hover:bg-slate-100 transition-colors">
-                    Load Sample Data
-                </button>
-                <a href="#converter-tool" class="bg-brand-600 hover:bg-brand-700 text-white text-sm font-medium px-4 py-2 rounded-lg shadow-sm transition-all">
-                    Start Converting
-                </a>
-            </div>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="fileInput" hidden />
+        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z" />
+          <path d="M12 13v8" />
+          <path d="m9 16 3-3 3 3" />
+        </svg>
+        <div class="dropzone-main-text">
+          <span class="dropzone-link" id="clickToUpload"></span>
+          <span id="orDragDrop"></span>
         </div>
-    </header>
+        <div class="dropzone-sub-text" id="supportedFormatsText"></div>
+        <div id="fileInfoContainer"></div>
+      </div>
 
-    <!-- Hero Section -->
-    <section class="pt-12 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto text-center">
-        <div class="inline-flex items-center space-x-2 bg-brand-50 border border-brand-200 text-brand-700 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-6">
-            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-            <span>Free Online Database Utility • 100% Client-Side & Secure</span>
+      <div class="step-header">
+        <span class="step-badge">2</span>
+        <span class="step-title" id="step2Title"></span>
+      </div>
+
+      <div class="format-grid" id="formatGrid"></div>
+
+      <div class="cta-actions">
+        <button type="button" class="convert-btn" id="convertBtn" disabled></button>
+        <button type="button" class="clear-btn" id="clearBtn"></button>
+      </div>
+
+      <div class="status-msg" id="statusMsg"></div>
+
+      <div class="result-box" id="resultBox">
+        <div class="result-header">
+          <span class="result-title" id="resultTitle"></span>
+          <div class="result-actions">
+            <button type="button" class="action-btn" id="copyBtn"></button>
+            <button type="button" class="action-btn primary" id="downloadBtn"></button>
+          </div>
         </div>
-        <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight">
-            Convert <span class="text-brand-600">CSV to Database</span> Online in Seconds
-        </h1>
-        <p class="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
-            Upload your CSV file or paste raw CSV data to instantly inspect, customize column data types, and export into an interactive relational database view, SQL script, or JSON schema.
-        </p>
-    </section>
+        <textarea class="result-preview" id="resultPreview" readonly></textarea>
+      </div>
+    </div>
+  </div>
 
-    <!-- Main Interactive Converter Workspace -->
-    <main id="converter-tool" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
-        <div class="bg-white rounded-2xl shadow-xl shadow-slate-200/60 border border-slate-200 overflow-hidden">
-            
-            <!-- Workspace Top Control Bar -->
-            <div class="bg-slate-50/80 border-b border-slate-200 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center space-x-2">
-                    <button id="tab-upload" onclick="switchInputMode('upload')" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-brand-600 shadow-sm border border-slate-200 flex items-center space-x-2 transition-all">
-                        <i data-lucide="upload-cloud" class="w-4 h-4"></i>
-                        <span>Upload CSV File</span>
-                    </button>
-                    <button id="tab-paste" onclick="switchInputMode('paste')" class="px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 flex items-center space-x-2 transition-all">
-                        <i data-lucide="clipboard-paste" class="w-4 h-4"></i>
-                        <span>Paste CSV Text</span>
-                    </button>
-                </div>
+  <script>
+    const i18n = {
+      hy: {
+        tabToSql: "CSV → SQL",
+        tabFromSql: "SQL → CSV",
+        step1: "Վերբեռնել ֆայլը",
+        clickUpload: "Սեղմել վերբեռնելու համար",
+        orDrag: " կամ քաշել և գցել այստեղ",
+        subToSql: "CSV, TSV, TXT (UTF-8 / հայերենի աջակցությամբ)",
+        subFromSql: "MySQL, PostgreSQL, Oracle, SQL Server, SQLite, DuckDB (.sql, .txt)",
+        step2: "Ընտրել ձևաչափը",
+        convertTo: "Փոխարկել → ",
+        clear: "Մաքրել",
+        resultReady: "Փոխարկված արդյունք",
+        copy: "Պատճենել",
+        copied: "Պատճենված է",
+        download: "Ներբեռնել ֆայլը",
+        errEmpty: "Ֆայլը դատարկ է կամ հնարավոր չէ կարդալ տվյալները։",
+        errNoInsert: "SQL ֆայլում INSERT INTO տվյալներ չեն հայտնաբերվել։",
+        errInvalidExt: "Անհամապատասխան ֆայլի ձևաչափ ընտրված ռեժիմի համար։"
+      },
+      en: {
+        tabToSql: "CSV → SQL",
+        tabFromSql: "SQL → CSV",
+        step1: "Upload file",
+        clickUpload: "Click to upload",
+        orDrag: " or drag and drop",
+        subToSql: "CSV, TSV, TXT (UTF-8 / Armenian supported)",
+        subFromSql: "MySQL, PostgreSQL, Oracle, SQL Server, SQLite, DuckDB (.sql, .txt)",
+        step2: "Choose format",
+        convertTo: "Convert → ",
+        clear: "Clear",
+        resultReady: "Converted Output",
+        copy: "Copy",
+        copied: "Copied",
+        download: "Download File",
+        errEmpty: "The file is empty or cannot be parsed.",
+        errNoInsert: "No INSERT INTO statements found in the SQL file.",
+        errInvalidExt: "Unsupported file format for the selected converter mode."
+      }
+    };
 
-                <!-- CSV Parsing Options -->
-                <div class="flex flex-wrap items-center gap-4 text-sm">
-                    <div class="flex items-center space-x-2">
-                        <label for="table-name-input" class="text-slate-500 font-medium">Table Name:</label>
-                        <input type="text" id="table-name-input" value="customers_db" oninput="refreshOutputs()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 w-36">
-                    </div>
+    const TARGETS = {
+      toSql: [
+        { id: "mysql", label: "MySQL", ext: "sql" },
+        { id: "postgresql", label: "PostgreSQL", ext: "sql" },
+        { id: "oracle", label: "Oracle", ext: "sql" },
+        { id: "sqlserver", label: "SQL Server", ext: "sql" },
+        { id: "sqlite", label: "SQLite", ext: "sql" },
+        { id: "duckdb", label: "DuckDB", ext: "sql" }
+      ],
+      fromSql: [
+        { id: "csv", label: "CSV", ext: "csv" },
+        { id: "tsv", label: "TSV", ext: "tsv" },
+        { id: "txt", label: "TXT", ext: "txt" }
+      ]
+    };
 
-                    <div class="flex items-center space-x-2">
-                        <label for="delimiter-select" class="text-slate-500 font-medium">Delimiter:</label>
-                        <select id="delimiter-select" onchange="reparseCurrentInput()" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-slate-800 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <option value="">Auto-detect</option>
-                            <option value=",">Comma (,)</option>
-                            <option value=";">Semicolon (;)</option>
-                            <option value="\t">Tab (\t)</option>
-                            <option value="|">Pipe (|)</option>
-                        </select>
-                    </div>
+    let state = {
+      lang: "hy",
+      mode: "toSql",
+      target: "sqlite",
+      fileName: "",
+      fileContent: "",
+      outputContent: "",
+      outputExt: "sql"
+    };
 
-                    <label class="inline-flex items-center space-x-2 cursor-pointer select-none">
-                        <input type="checkbox" id="has-header-check" checked onchange="reparseCurrentInput()" class="rounded text-brand-600 focus:ring-brand-500 border-slate-300 w-4 h-4">
-                        <span class="text-slate-600 font-medium text-xs">First row is header</span>
-                    </label>
-                </div>
-            </div>
+    const el = {
+      tabToSql: document.getElementById("tabToSql"),
+      tabFromSql: document.getElementById("tabFromSql"),
+      step1Title: document.getElementById("step1Title"),
+      clickToUpload: document.getElementById("clickToUpload"),
+      orDragDrop: document.getElementById("orDragDrop"),
+      supportedFormatsText: document.getElementById("supportedFormatsText"),
+      fileInfoContainer: document.getElementById("fileInfoContainer"),
+      step2Title: document.getElementById("step2Title"),
+      formatGrid: document.getElementById("formatGrid"),
+      convertBtn: document.getElementById("convertBtn"),
+      clearBtn: document.getElementById("clearBtn"),
+      dropzone: document.getElementById("dropzone"),
+      fileInput: document.getElementById("fileInput"),
+      statusMsg: document.getElementById("statusMsg"),
+      resultBox: document.getElementById("resultBox"),
+      resultTitle: document.getElementById("resultTitle"),
+      resultPreview: document.getElementById("resultPreview"),
+      copyBtn: document.getElementById("copyBtn"),
+      downloadBtn: document.getElementById("downloadBtn")
+    };
 
-            <!-- Input Zone (Upload or Paste) -->
-            <div class="p-6 border-b border-slate-200">
-                <!-- Mode 1: File Dropzone -->
-                <div id="upload-zone" class="relative border-2 border-dashed border-slate-300 rounded-xl p-8 sm:p-10 text-center hover:border-brand-500 hover:bg-brand-50/30 transition-all cursor-pointer group" onclick="document.getElementById('csv-file-input').click()">
-                    <input type="file" id="csv-file-input" accept=".csv,.tsv,.txt" class="hidden" onchange="handleFileUpload(event)">
-                    <div class="w-14 h-14 rounded-2xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform">
-                        <i data-lucide="file-spreadsheet" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="text-base font-semibold text-slate-900">Click to upload or drag and drop your CSV file</h3>
-                    <p class="text-xs text-slate-500 mt-1">Supports .CSV, .TSV, or plain text delimited files (Processed locally in your browser)</p>
-                    <div id="file-info-badge" class="hidden mt-4 inline-flex items-center space-x-2 bg-emerald-50 border border-emerald-200 text-emerald-700 px-3 py-1.5 rounded-lg text-xs font-medium">
-                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
-                        <span id="uploaded-filename">data.csv</span>
-                    </div>
-                </div>
+    function renderUI() {
+      const t = i18n[state.lang];
+      document.documentElement.lang = state.lang;
 
-                <!-- Mode 2: Raw CSV Paste Area -->
-                <div id="paste-zone" class="hidden">
-                    <div class="flex items-center justify-between mb-2">
-                        <label for="raw-csv-textarea" class="text-xs font-semibold uppercase tracking-wider text-slate-500">Raw CSV Content</label>
-                        <div class="space-x-2">
-                            <button onclick="loadSampleCSV()" class="text-xs font-medium text-brand-600 hover:underline">Insert Sample CSV</button>
-                            <button onclick="clearAllData()" class="text-xs font-medium text-rose-600 hover:underline">Clear</button>
-                        </div>
-                    </div>
-                    <textarea id="raw-csv-textarea" rows="6" oninput="handleTextInput()" placeholder="id,full_name,email,role,status,monthly_spend,joined_date&#10;1,Sarah Jenkins,sarah@example.com,Admin,Active,450.00,2025-01-14&#10;2,Marcus Vance,marcus@example.com,Editor,Active,120.50,2025-02-03" class="w-full rounded-xl border border-slate-300 p-4 font-mono text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 bg-slate-50/50"></textarea>
-                </div>
-            </div>
+      el.tabToSql.textContent = t.tabToSql;
+      el.tabFromSql.textContent = t.tabFromSql;
+      el.tabToSql.classList.toggle("active", state.mode === "toSql");
+      el.tabFromSql.classList.toggle("active", state.mode === "fromSql");
 
-            <!-- Status / Notification Banner -->
-            <div id="toast-banner" class="hidden bg-slate-900 text-white px-6 py-2.5 text-xs font-medium flex items-center justify-between">
-                <div class="flex items-center space-x-2">
-                    <i data-lucide="info" class="w-4 h-4 text-brand-400"></i>
-                    <span id="toast-message">Ready</span>
-                </div>
-                <button onclick="hideToast()" class="text-slate-400 hover:text-white">
-                    <i data-lucide="x" class="w-4 h-4"></i>
-                </button>
-            </div>
+      el.step1Title.textContent = t.step1;
+      el.clickToUpload.textContent = t.clickUpload;
+      el.orDragDrop.textContent = t.orDrag;
+      el.supportedFormatsText.textContent = state.mode === "toSql" ? t.subToSql : t.subFromSql;
+      el.fileInput.accept = state.mode === "toSql" ? ".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain" : ".sql,.txt,application/sql,text/plain";
 
-            <!-- Output Database Dashboard (Hidden until data is loaded) -->
-            <div id="database-output-section" class="hidden">
-                
-                <!-- Database Toolbar & View Switcher -->
-                <div class="px-6 py-4 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
-                    <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl">
-                        <button onclick="switchOutputView('grid')" id="view-btn-grid" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm flex items-center space-x-1.5 transition-all">
-                            <i data-lucide="table-2" class="w-3.5 h-3.5 text-brand-600"></i>
-                            <span>Database Grid View</span>
-                        </button>
-                        <button onclick="switchOutputView('schema')" id="view-btn-schema" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center space-x-1.5 transition-all">
-                            <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
-                            <span>Field Types & Schema</span>
-                        </button>
-                        <button onclick="switchOutputView('sql')" id="view-btn-sql" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center space-x-1.5 transition-all">
-                            <i data-lucide="code-2" class="w-3.5 h-3.5"></i>
-                            <span>SQL Export</span>
-                        </button>
-                        <button onclick="switchOutputView('json')" id="view-btn-json" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center space-x-1.5 transition-all">
-                            <i data-lucide="braces" class="w-3.5 h-3.5"></i>
-                            <span>JSON Export</span>
-                        </button>
-                    </div>
+      el.step2Title.textContent = t.step2;
+      el.clearBtn.textContent = t.clear;
+      el.resultTitle.textContent = t.resultReady;
+      el.copyBtn.textContent = t.copy;
+      el.downloadBtn.textContent = t.download;
 
-                    <!-- Stats & Action Buttons -->
-                    <div class="flex flex-wrap items-center gap-3">
-                        <div class="flex items-center space-x-3 text-xs text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
-                            <span><strong id="stat-rows" class="text-slate-900">0</strong> Records</span>
-                            <span class="text-slate-300">|</span>
-                            <span><strong id="stat-cols" class="text-slate-900">0</strong> Fields</span>
-                        </div>
+      const list = TARGETS[state.mode];
+      el.formatGrid.className = state.mode === "fromSql" ? "format-grid cols-3" : "format-grid";
+      el.formatGrid.innerHTML = "";
 
-                        <button onclick="addNewRow()" class="inline-flex items-center space-x-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                            <span>Add Record</span>
-                        </button>
-
-                        <div class="relative inline-block">
-                            <button onclick="downloadActiveExport()" class="inline-flex items-center space-x-1.5 bg-brand-600 hover:bg-brand-700 text-white px-4 py-1.5 rounded-lg text-xs font-semibold shadow-sm transition-colors">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span id="download-btn-label">Export Database (.SQL)</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- VIEW 1: Interactive Database Grid View -->
-                <div id="view-grid" class="block">
-                    <!-- Search & Filter Bar inside Grid -->
-                    <div class="px-6 py-3 bg-slate-50/60 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-                        <div class="relative w-full sm:w-72">
-                            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                            <input type="text" id="grid-search-input" oninput="renderDatabaseGrid()" placeholder="Filter database records..." class="w-full pl-9 pr-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        </div>
-                        <div class="text-xs text-slate-500 flex items-center space-x-2">
-                            <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-brand-600"></i>
-                            <span>Tip: Click any cell to edit values directly or change column data types in headers.</span>
-                        </div>
-                    </div>
-
-                    <!-- Responsive Data Table -->
-                    <div class="overflow-x-auto max-h-[520px]">
-                        <table class="w-full text-left border-collapse">
-                            <thead id="db-table-head" class="bg-slate-100 sticky top-0 z-10 border-b border-slate-200 text-xs font-semibold text-slate-700">
-                                <!-- Dynamically generated column headers with data type badges -->
-                            </thead>
-                            <tbody id="db-table-body" class="divide-y divide-slate-200 text-xs text-slate-700 bg-white">
-                                <!-- Dynamically generated database rows -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- VIEW 2: Column Schema & Field Type Mapper -->
-                <div id="view-schema" class="hidden p-6">
-                    <div class="mb-4 flex items-center justify-between">
-                        <div>
-                            <h3 class="text-sm font-bold text-slate-900">Database Column Schema Configuration</h3>
-                            <p class="text-xs text-slate-500">Customize field names, data types, and primary key constraints before exporting your database.</p>
-                        </div>
-                    </div>
-                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
-                        <table class="w-full text-left border-collapse text-xs">
-                            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold">
-                                <tr>
-                                    <th class="py-3 px-4">#</th>
-                                    <th class="py-3 px-4">Original CSV Header</th>
-                                    <th class="py-3 px-4">Database Column Name</th>
-                                    <th class="py-3 px-4">Detected Field Type</th>
-                                    <th class="py-3 px-4">Primary Key</th>
-                                    <th class="py-3 px-4">Allow NULL</th>
-                                    <th class="py-3 px-4">Sample Value</th>
-                                </tr>
-                            </thead>
-                            <tbody id="schema-table-body" class="divide-y divide-slate-200">
-                                <!-- Dynamically populated schema editor -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-
-                <!-- VIEW 3: SQL Export View -->
-                <div id="view-sql" class="hidden p-6 bg-slate-900 text-slate-100">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                        <div class="flex items-center space-x-3">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">SQL Dialect:</span>
-                            <select id="sql-dialect-select" onchange="generateSQLOutput()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                <option value="postgresql">PostgreSQL</option>
-                                <option value="mysql">MySQL / MariaDB</option>
-                                <option value="sqlite">SQLite</option>
-                            </select>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <button onclick="copyCodeToClipboard('sql-code-output')" class="inline-flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span>Copy SQL</span>
-                            </button>
-                            <button onclick="downloadFile('sql')" class="inline-flex items-center space-x-1.5 bg-brand-600 hover:bg-brand-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Download .SQL</span>
-                            </button>
-                        </div>
-                    </div>
-                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto max-h-[450px] text-xs font-mono text-emerald-400 leading-relaxed"><code id="sql-code-output"></code></pre>
-                </div>
-
-                <!-- VIEW 4: JSON Database Export View -->
-                <div id="view-json" class="hidden p-6 bg-slate-900 text-slate-100">
-                    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-                        <div class="flex items-center space-x-3">
-                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">JSON Structure:</span>
-                            <select id="json-format-select" onchange="generateJSONOutput()" class="bg-slate-800 border border-slate-700 text-white text-xs rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                <option value="records">Array of Records ([{...}])</option>
-                                <option value="schema_data">Full Database Object (Schema + Rows)</option>
-                            </select>
-                        </div>
-                        <div class="flex items-center space-x-2">
-                            <button onclick="copyCodeToClipboard('json-code-output')" class="inline-flex items-center space-x-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">
-                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
-                                <span>Copy JSON</span>
-                            </button>
-                            <button onclick="downloadFile('json')" class="inline-flex items-center space-x-1.5 bg-brand-600 hover:bg-brand-500 text-white px-3 py-1.5 rounded-lg text-xs font-medium transition-colors">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Download .JSON</span>
-                            </button>
-                        </div>
-                    </div>
-                    <pre class="bg-slate-950 border border-slate-800 rounded-xl p-4 overflow-x-auto max-h-[450px] text-xs font-mono text-sky-300 leading-relaxed"><code id="json-code-output"></code></pre>
-                </div>
-
-            </div>
-        </div>
-    </main>
-
-    <!-- How It Works Section (Stackby-style 3-step guide) -->
-    <section id="how-it-works" class="py-16 bg-white border-t border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">How to Convert CSV to a Database Online</h2>
-                <p class="mt-3 text-sm sm:text-base text-slate-600">Transform flat spreadsheet files into structured, typed database tables in three simple steps without writing any code.</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center mb-4">1</div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">Upload or Paste CSV</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Drag and drop your `.csv` file or paste raw comma-separated data directly into the workspace. Delimiters and headers are detected automatically.</p>
-                </div>
-
-                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center mb-4">2</div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">Map Column Data Types</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Our engine automatically infers field types (Text, Number, Currency, Date, Email, Boolean). Edit cells inline or adjust primary keys and schema rules.</p>
-                </div>
-
-                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200/80">
-                    <div class="w-10 h-10 rounded-xl bg-brand-600 text-white font-bold flex items-center justify-center mb-4">3</div>
-                    <h3 class="text-lg font-bold text-slate-900 mb-2">Export to Database Format</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Instantly download production-ready SQL (`CREATE TABLE` & `INSERT` statements for PostgreSQL, MySQL, SQLite) or structured JSON.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Key Features Grid -->
-    <section id="features" class="py-16 bg-slate-50 border-t border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center max-w-2xl mx-auto mb-12">
-                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900">Why Use Our Online CSV to Database Converter?</h2>
-                <p class="mt-3 text-sm sm:text-base text-slate-600">Built for analysts, developers, and operations teams who need clean database schemas fast.</p>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="w-10 h-10 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-4">
-                        <i data-lucide="shield-check" class="w-5 h-5"></i>
-                    </div>
-                    <h4 class="font-bold text-slate-900 text-base mb-1.5">100% Private & Local</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Your CSV data never leaves your browser. All parsing, type detection, and SQL generation happen locally on your device.</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="w-10 h-10 rounded-lg bg-brand-50 text-brand-600 flex items-center justify-center mb-4">
-                        <i data-lucide="wand-2" class="w-5 h-5"></i>
-                    </div>
-                    <h4 class="font-bold text-slate-900 text-base mb-1.5">Smart Type Inference</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Automatically distinguishes integers, decimals, booleans, dates, URLs, and emails from plain text strings.</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="w-10 h-10 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-4">
-                        <i data-lucide="edit-3" class="w-5 h-5"></i>
-                    </div>
-                    <h4 class="font-bold text-slate-900 text-base mb-1.5">Interactive Grid Editor</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Filter records, fix typos in cells, add new rows, or remove invalid entries before exporting your database.</p>
-                </div>
-
-                <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
-                    <div class="w-10 h-10 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center mb-4">
-                        <i data-lucide="layers" class="w-5 h-5"></i>
-                    </div>
-                    <h4 class="font-bold text-slate-900 text-base mb-1.5">Multi-Dialect Support</h4>
-                    <p class="text-xs text-slate-600 leading-relaxed">Generate clean syntax tailored for PostgreSQL, MySQL, SQLite, or REST-ready JSON payloads in one click.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- FAQ Section -->
-    <section id="faq" class="py-16 bg-white border-t border-slate-200">
-        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-2xl font-bold text-slate-900 text-center mb-8">Frequently Asked Questions</h2>
-            <div class="space-y-4">
-                <details class="group bg-slate-50 rounded-xl border border-slate-200 p-5" open>
-                    <summary class="font-semibold text-sm text-slate-900 cursor-pointer flex items-center justify-between">
-                        <span>Is my CSV data uploaded to any server?</span>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform"></i>
-                    </summary>
-                    <p class="mt-3 text-xs text-slate-600 leading-relaxed">No. This tool runs entirely in your web browser using JavaScript. Your files and records are never transmitted over the network or stored on external servers.</p>
-                </details>
-
-                <details class="group bg-slate-50 rounded-xl border border-slate-200 p-5">
-                    <summary class="font-semibold text-sm text-slate-900 cursor-pointer flex items-center justify-between">
-                        <span>Which database systems are supported by the SQL export?</span>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform"></i>
-                    </summary>
-                    <p class="mt-3 text-xs text-slate-600 leading-relaxed">You can switch between PostgreSQL, MySQL/MariaDB, and SQLite dialects. The converter automatically adjusts identifier quoting and column data types (`SERIAL`, `AUTO_INCREMENT`, `VARCHAR`, `BOOLEAN`, etc.) accordingly.</p>
-                </details>
-
-                <details class="group bg-slate-50 rounded-xl border border-slate-200 p-5">
-                    <summary class="font-semibold text-sm text-slate-900 cursor-pointer flex items-center justify-between">
-                        <span>Can I modify column types and table names before exporting?</span>
-                        <i data-lucide="chevron-down" class="w-4 h-4 text-slate-500 group-open:rotate-180 transition-transform"></i>
-                    </summary>
-                    <p class="mt-3 text-xs text-slate-600 leading-relaxed">Yes! Switch to the "Field Types & Schema" tab to rename columns, change inferred data types, toggle primary keys, or set NULL constraints.</p>
-                </details>
-            </div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="bg-slate-900 text-slate-400 py-10 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
-            <div class="flex items-center space-x-2 text-white font-semibold">
-                <i data-lucide="database" class="w-4 h-4 text-brand-500"></i>
-                <span>DataStack Online Database Tools</span>
-            </div>
-            <p>Free CSV to Database Converter • Instant Grid, SQL & JSON Transformation</p>
-        </div>
-    </footer>
-
-    <!-- Application Logic -->
-    <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
-
-        // Global Application State
-        let appState = {
-            inputMode: 'upload', // 'upload' | 'paste'
-            activeView: 'grid',  // 'grid' | 'schema' | 'sql' | 'json'
-            rawCSV: '',
-            columns: [],         // [{ id, originalName, dbName, type, isPrimary, nullable }]
-            rows: [],            // Array of arrays representing row values
-            fileName: 'database_export'
-        };
-
-        // Available Database Column Types
-        const COLUMN_TYPES = [
-            { value: 'TEXT', label: 'Text (VARCHAR)', icon: 'type' },
-            { value: 'INTEGER', label: 'Integer (INT)', icon: 'hash' },
-            { value: 'DECIMAL', label: 'Decimal / Currency', icon: 'dollar-sign' },
-            { value: 'BOOLEAN', label: 'Boolean (True/False)', icon: 'check-square' },
-            { value: 'DATE', label: 'Date (YYYY-MM-DD)', icon: 'calendar' },
-            { value: 'EMAIL', label: 'Email Address', icon: 'mail' },
-            { value: 'URL', label: 'URL / Link', icon: 'link' }
-        ];
-
-        // Sample Dataset for instant testing
-        const SAMPLE_CSV_DATA = `id,full_name,email,department,role,annual_salary,is_active,hire_date,portfolio_url
-101,Elena Rostova,elena.rostova@company.io,Engineering,Principal Architect,165000.00,true,2022-03-15,https://elenarostova.dev
-102,Marcus Vance,m.vance@company.io,Product,Senior Product Manager,142500.00,true,2023-01-10,https://mvance.io
-103,Priya Nair,priya.nair@company.io,Data Science,Lead ML Engineer,158000.50,true,2021-11-04,https://priyanair.ai
-104,David Kim,david.kim@company.io,Design,Staff UX Designer,134000.00,false,2020-07-22,https://dkimdesign.co
-105,Sofia Mendoza,sofia.m@company.io,Operations,RevOps Lead,128000.00,true,2024-02-01,https://sofiamendoza.com
-106,Liam O'Connor,liam.oconnor@company.io,Engineering,Backend Developer,122000.75,true,2023-08-19,https://liamcode.net`;
-
-        // Drag and Drop Listeners
-        const uploadZone = document.getElementById('upload-zone');
-        uploadZone.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadZone.classList.add('drag-active');
+      list.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "format-btn" + (state.target === item.id ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          state.target = item.id;
+          state.outputExt = item.ext;
+          renderUI();
         });
-        uploadZone.addEventListener('dragleave', () => {
-            uploadZone.classList.remove('drag-active');
+        el.formatGrid.appendChild(btn);
+      });
+
+      const selectedObj = list.find((x) => x.id === state.target) || list[0];
+      el.convertBtn.textContent = t.convertTo + selectedObj.label;
+      el.convertBtn.disabled = !state.fileContent;
+
+      if (state.fileName) {
+        el.fileInfoContainer.innerHTML = `<div class="file-info">📄 ${escapeHtml(state.fileName)}</div>`;
+      } else {
+        el.fileInfoContainer.innerHTML = "";
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
+
+    function showError(msg) {
+      el.statusMsg.textContent = msg;
+      el.statusMsg.classList.add("visible");
+      el.resultBox.classList.remove("visible");
+    }
+
+    function clearStatus() {
+      el.statusMsg.textContent = "";
+      el.statusMsg.classList.remove("visible");
+    }
+
+    function clearAll() {
+      state.fileName = "";
+      state.fileContent = "";
+      state.outputContent = "";
+      el.fileInput.value = "";
+      el.resultPreview.value = "";
+      el.resultBox.classList.remove("visible");
+      clearStatus();
+      renderUI();
+    }
+
+    function decodeFileBuffer(buffer) {
+      const bytes = new Uint8Array(buffer);
+      if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+        return new TextDecoder("utf-16le").decode(bytes);
+      }
+      if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+        return new TextDecoder("utf-16be").decode(bytes);
+      }
+      const utf8Text = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+      return utf8Text.replace(/^\uFEFF/, "");
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      clearStatus();
+      const ext = file.name.split(".").pop().toLowerCase();
+      const validExts = state.mode === "toSql" ? ["csv", "tsv", "txt"] : ["sql", "txt"];
+
+      if (!validExts.includes(ext)) {
+        showError(i18n[state.lang].errInvalidExt);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = decodeFileBuffer(e.target.result);
+        state.fileName = file.name;
+        state.fileContent = text;
+        el.resultBox.classList.remove("visible");
+        renderUI();
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function detectDelimiter(text, fileName) {
+      const ext = fileName.split(".").pop().toLowerCase();
+      if (ext === "tsv") return "\t";
+      const firstLine = text.split(/\r?\n/).find((l) => l.trim().length > 0) || "";
+      const counts = {
+        ",": (firstLine.match(/,/g) || []).length,
+        "\t": (firstLine.match(/\t/g) || []).length,
+        ";": (firstLine.match(/;/g) || []).length,
+        "|": (firstLine.match(/\|/g) || []).length
+      };
+      let best = ",";
+      let max = 0;
+      for (const [delim, count] of Object.entries(counts)) {
+        if (count > max) {
+          max = count;
+          best = delim;
+        }
+      }
+      return best;
+    }
+
+    function parseDelimitedText(text, delimiter) {
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            field += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+
+      return rows.filter((r) => !(r.length === 1 && r[0].trim() === ""));
+    }
+
+    function sanitizeIdentifier(name, fallback) {
+      const cleaned = name
+        .trim()
+        .replace(/\s+/g, "_")
+        .replace(/[^\p{L}\p{N}_]/gu, "");
+      if (!cleaned) return fallback;
+      if (/^[0-9]/.test(cleaned)) return "col_" + cleaned;
+      return cleaned;
+    }
+
+    function quoteIdent(ident, dialect) {
+      if (dialect === "mysql") return "`" + ident.replace(/`/g, "``") + "`";
+      if (dialect === "sqlserver") return "[" + ident.replace(/]/g, "]]") + "]";
+      return '"' + ident.replace(/"/g, '""') + '"';
+    }
+
+    function inferColumnTypes(headers, dataRows, dialect) {
+      return headers.map((_, colIdx) => {
+        let isInt = true;
+        let isFloat = true;
+        let hasValue = false;
+
+        for (const r of dataRows) {
+          const val = (r[colIdx] ?? "").trim();
+          if (val === "" || val.toUpperCase() === "NULL") continue;
+          hasValue = true;
+          if (!/^-?\d+$/.test(val)) isInt = false;
+          if (!/^-?\d+(\.\d+)?$/.test(val)) isFloat = false;
+        }
+
+        if (!hasValue || (!isInt && !isFloat)) {
+          if (dialect === "mysql") return "TEXT";
+          if (dialect === "oracle") return "NVARCHAR2(1000)";
+          if (dialect === "sqlserver") return "NVARCHAR(MAX)";
+          return "TEXT";
+        }
+        if (isInt) {
+          if (dialect === "oracle") return "NUMBER(19)";
+          return "INTEGER";
+        }
+        if (dialect === "oracle") return "NUMBER(19, 4)";
+        if (dialect === "sqlserver") return "FLOAT";
+        return "REAL";
+      });
+    }
+
+    function formatSqlValue(raw, colType, dialect) {
+      if (raw === undefined || raw === null) return "NULL";
+      const trimmed = raw.trim();
+      if (trimmed === "" || trimmed.toUpperCase() === "NULL") return "NULL";
+
+      if (colType !== "TEXT" && !colType.startsWith("NVARCHAR")) {
+        if (/^-?\d+(\.\d+)?$/.test(trimmed)) return trimmed;
+      }
+
+      const escaped = raw.replace(/'/g, "''");
+      if (dialect === "sqlserver" || dialect === "oracle") {
+        return `N'${escaped}'`;
+      }
+      return `'${escaped}'`;
+    }
+
+    function convertDelimitedToSql(text, fileName, dialect) {
+      const delimiter = detectDelimiter(text, fileName);
+      const rows = parseDelimitedText(text, delimiter);
+      if (rows.length < 1) throw new Error(i18n[state.lang].errEmpty);
+
+      const baseName = fileName.replace(/\.[^.]+$/, "");
+      const tableName = sanitizeIdentifier(baseName, "converted_table");
+      const rawHeaders = rows[0];
+      const headers = rawHeaders.map((h, i) => sanitizeIdentifier(h, `column_${i + 1}`));
+      const dataRows = rows.slice(1);
+      const colTypes = inferColumnTypes(headers, dataRows, dialect);
+
+      const qTable = quoteIdent(tableName, dialect);
+      const colDefs = headers.map((h, idx) => `  ${quoteIdent(h, dialect)} ${colTypes[idx]}`).join(",\n");
+
+      let sql = "";
+      if (dialect === "mysql") {
+        sql += `CREATE TABLE IF NOT EXISTS ${qTable} (\n${colDefs}\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;\n\n`;
+      } else if (dialect === "oracle") {
+        sql += `CREATE TABLE ${qTable} (\n${colDefs}\n);\n\n`;
+      } else if (dialect === "sqlserver") {
+        sql += `CREATE TABLE ${qTable} (\n${colDefs}\n);\n\n`;
+      } else {
+        sql += `CREATE TABLE IF NOT EXISTS ${qTable} (\n${colDefs}\n);\n\n`;
+      }
+
+      if (dataRows.length === 0) return sql.trim();
+
+      const qCols = headers.map((h) => quoteIdent(h, dialect)).join(", ");
+
+      if (dialect === "oracle") {
+        const lines = dataRows.map((r) => {
+          const vals = headers.map((_, idx) => formatSqlValue(r[idx], colTypes[idx], dialect)).join(", ");
+          return `INSERT INTO ${qTable} (${qCols}) VALUES (${vals});`;
         });
-        uploadZone.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadZone.classList.remove('drag-active');
-            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-                processUploadedFile(e.dataTransfer.files[0]);
-            }
+        sql += lines.join("\n");
+      } else {
+        const valueLines = dataRows.map((r) => {
+          const vals = headers.map((_, idx) => formatSqlValue(r[idx], colTypes[idx], dialect)).join(", ");
+          return `  (${vals})`;
         });
+        sql += `INSERT INTO ${qTable} (${qCols}) VALUES\n${valueLines.join(",\n")};`;
+      }
 
-        // Switch between Upload File and Paste Text tabs
-        function switchInputMode(mode) {
-            appState.inputMode = mode;
-            const tabUpload = document.getElementById('tab-upload');
-            const tabPaste = document.getElementById('tab-paste');
-            const zoneUpload = document.getElementById('upload-zone');
-            const zonePaste = document.getElementById('paste-zone');
+      return sql;
+    }
 
-            if (mode === 'upload') {
-                tabUpload.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-brand-600 shadow-sm border border-slate-200 flex items-center space-x-2 transition-all';
-                tabPaste.className = 'px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 flex items-center space-x-2 transition-all';
-                zoneUpload.classList.remove('hidden');
-                zonePaste.classList.add('hidden');
-            } else {
-                tabPaste.className = 'px-4 py-2 rounded-lg text-sm font-semibold bg-white text-brand-600 shadow-sm border border-slate-200 flex items-center space-x-2 transition-all';
-                tabUpload.className = 'px-4 py-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-white/60 flex items-center space-x-2 transition-all';
-                zonePaste.classList.remove('hidden');
-                zoneUpload.classList.add('hidden');
-            }
+    function splitTopLevelCommas(str) {
+      const items = [];
+      let current = "";
+      let inSingle = false;
+      let inDouble = false;
+      let inBacktick = false;
+      let inBracket = false;
+      let depth = 0;
+
+      for (let i = 0; i < str.length; i++) {
+        const ch = str[i];
+        const next = str[i + 1];
+
+        if (inSingle) {
+          current += ch;
+          if (ch === "'" && next === "'") {
+            current += next;
+            i++;
+          } else if (ch === "'") {
+            inSingle = false;
+          }
+          continue;
+        }
+        if (inDouble) {
+          current += ch;
+          if (ch === '"' && next === '"') {
+            current += next;
+            i++;
+          } else if (ch === '"') {
+            inDouble = false;
+          }
+          continue;
+        }
+        if (inBacktick) {
+          current += ch;
+          if (ch === "`") inBacktick = false;
+          continue;
+        }
+        if (inBracket) {
+          current += ch;
+          if (ch === "]") inBracket = false;
+          continue;
         }
 
-        // Handle File Input Change
-        function handleFileUpload(event) {
-            const file = event.target.files[0];
-            if (file) {
-                processUploadedFile(file);
-            }
+        if (ch === "'") {
+          inSingle = true;
+          current += ch;
+        } else if (ch === '"') {
+          inDouble = true;
+          current += ch;
+        } else if (ch === "`") {
+          inBacktick = true;
+          current += ch;
+        } else if (ch === "[") {
+          inBracket = true;
+          current += ch;
+        } else if (ch === "(") {
+          depth++;
+          current += ch;
+        } else if (ch === ")") {
+          depth--;
+          current += ch;
+        } else if (ch === "," && depth === 0) {
+          items.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      if (current.trim().length > 0) items.push(current.trim());
+      return items;
+    }
+
+    function extractTupleGroups(valuesPart) {
+      const tuples = [];
+      let inSingle = false;
+      let depth = 0;
+      let start = -1;
+
+      for (let i = 0; i < valuesPart.length; i++) {
+        const ch = valuesPart[i];
+        const next = valuesPart[i + 1];
+
+        if (inSingle) {
+          if (ch === "'" && next === "'") {
+            i++;
+          } else if (ch === "'") {
+            inSingle = false;
+          }
+          continue;
         }
 
-        // Read uploaded CSV file
-        function processUploadedFile(file) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const content = e.target.result;
-                appState.rawCSV = content;
-                document.getElementById('raw-csv-textarea').value = content;
-                
-                // Update Table Name based on file name
-                const cleanName = file.name.replace(/\.[^/.]+$/, "").replace(/[^a-zA-Z0-9_]/g, "_").toLowerCase();
-                appState.fileName = cleanName || 'imported_table';
-                document.getElementById('table-name-input').value = appState.fileName;
+        if (ch === "'") {
+          inSingle = true;
+        } else if (ch === "(") {
+          if (depth === 0) start = i + 1;
+          depth++;
+        } else if (ch === ")") {
+          depth--;
+          if (depth === 0 && start !== -1) {
+            tuples.push(valuesPart.slice(start, i));
+            start = -1;
+          }
+        }
+      }
+      return tuples;
+    }
 
-                // Show badge
-                document.getElementById('uploaded-filename').textContent = `${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
-                document.getElementById('file-info-badge').classList.remove('hidden');
+    function unquoteSqlLiteral(token) {
+      let t = token.trim();
+      if (/^null$/i.test(t)) return "";
+      if (/^N'/i.test(t) && t.endsWith("'")) {
+        return t.slice(2, -1).replace(/''/g, "'");
+      }
+      if (t.startsWith("'") && t.endsWith("'")) {
+        return t.slice(1, -1).replace(/''/g, "'");
+      }
+      if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("`") && t.endsWith("`"))) {
+        return t.slice(1, -1);
+      }
+      if (t.startsWith("[") && t.endsWith("]")) {
+        return t.slice(1, -1);
+      }
+      return t;
+    }
 
-                parseCSVToDatabase(content);
-                showToast(`Successfully imported "${file.name}" into database view.`);
-            };
-            reader.readAsText(file);
+    function parseSqlToRows(sqlText) {
+      const cleaned = sqlText
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/--.*$/gm, "");
+
+      const insertRegex = /INSERT\s+INTO\s+([^\s(]+)\s*(?:\(([^)]+)\))?\s*VALUES\s*([\s\S]*?);/gi;
+      let match;
+      let headers = null;
+      const rows = [];
+
+      while ((match = insertRegex.exec(cleaned)) !== null) {
+        const colsRaw = match[2];
+        const valuesPart = match[3];
+
+        if (!headers && colsRaw) {
+          headers = splitTopLevelCommas(colsRaw).map((c) => unquoteSqlLiteral(c));
         }
 
-        // Handle Raw Textarea Input
-        function handleTextInput() {
-            const content = document.getElementById('raw-csv-textarea').value;
-            appState.rawCSV = content;
-            if (content.trim().length > 0) {
-                parseCSVToDatabase(content);
-            } else {
-                document.getElementById('database-output-section').classList.add('hidden');
-            }
+        const tuples = extractTupleGroups(valuesPart);
+        for (const tupleStr of tuples) {
+          const rawVals = splitTopLevelCommas(tupleStr);
+          const parsedVals = rawVals.map((v) => unquoteSqlLiteral(v));
+          rows.push(parsedVals);
+        }
+      }
+
+      if (rows.length === 0) {
+        throw new Error(i18n[state.lang].errNoInsert);
+      }
+
+      if (!headers) {
+        headers = rows[0].map((_, i) => `column_${i + 1}`);
+      }
+
+      return [headers, ...rows];
+    }
+
+    function serializeRows(rows, targetFormat) {
+      const sep = targetFormat === "csv" ? "," : "\t";
+      return rows
+        .map((row) =>
+          row
+            .map((cell) => {
+              const str = String(cell ?? "");
+              if (
+                str.includes(sep) ||
+                str.includes('"') ||
+                str.includes("\n") ||
+                str.includes("\r")
+              ) {
+                return `"${str.replace(/"/g, '""')}"`;
+              }
+              return str;
+            })
+            .join(sep)
+        )
+        .join("\r\n");
+    }
+
+    function runConversion() {
+      clearStatus();
+      try {
+        if (!state.fileContent || !state.fileContent.trim()) {
+          throw new Error(i18n[state.lang].errEmpty);
         }
 
-        // Load Sample CSV
-        function loadSampleCSV() {
-            switchInputMode('paste');
-            document.getElementById('raw-csv-textarea').value = SAMPLE_CSV_DATA;
-            document.getElementById('table-name-input').value = 'employees_database';
-            appState.rawCSV = SAMPLE_CSV_DATA;
-            parseCSVToDatabase(SAMPLE_CSV_DATA);
-            showToast('Loaded sample employee dataset (6 records, 9 typed columns).');
+        if (state.mode === "toSql") {
+          state.outputContent = convertDelimitedToSql(state.fileContent, state.fileName, state.target);
+          state.outputExt = "sql";
+        } else {
+          const rows = parseSqlToRows(state.fileContent);
+          state.outputContent = serializeRows(rows, state.target);
+          state.outputExt = state.target;
         }
 
-        // Clear all data
-        function clearAllData() {
-            appState.rawCSV = '';
-            appState.columns = [];
-            appState.rows = [];
-            document.getElementById('raw-csv-textarea').value = '';
-            document.getElementById('csv-file-input').value = '';
-            document.getElementById('file-info-badge').classList.add('hidden');
-            document.getElementById('database-output-section').classList.add('hidden');
-            hideToast();
-        }
-
-        // Reparse when delimiter or header checkbox changes
-        function reparseCurrentInput() {
-            if (appState.rawCSV && appState.rawCSV.trim().length > 0) {
-                parseCSVToDatabase(appState.rawCSV);
-            }
-        }
-
-        // Sanitize column names for SQL/Database compatibility
-        function sanitizeIdentifier(str, index) {
-            let clean = String(str || '').trim().toLowerCase()
-                .replace(/[^a-z0-9_]+/g, '_')
-                .replace(/^_+|_+$/g, '');
-            if (!clean || /^[0-9]/.test(clean)) {
-                clean = `col_${index + 1}${clean ? '_' + clean : ''}`;
-            }
-            return clean;
-        }
-
-        // Infer column data type from sample values
-        function inferColumnType(values) {
-            const nonEmpty = values.map(v => String(v).trim()).filter(v => v !== '' && v.toLowerCase() !== 'null');
-            if (nonEmpty.length === 0) return 'TEXT';
-
-            const isInt = nonEmpty.every(v => /^-?\d+$/.test(v));
-            if (isInt) return 'INTEGER';
-
-            const isDecimal = nonEmpty.every(v => /^-?\d+(\.\d+)?$/.test(v));
-            if (isDecimal) return 'DECIMAL';
-
-            const isBool = nonEmpty.every(v => /^(true|false|yes|no|0|1)$/i.test(v));
-            if (isBool) return 'BOOLEAN';
-
-            const isEmail = nonEmpty.every(v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
-            if (isEmail) return 'EMAIL';
-
-            const isUrl = nonEmpty.every(v => /^https?:\/\/[^\s]+$/i.test(v));
-            if (isUrl) return 'URL';
-
-            const isDate = nonEmpty.every(v => /^\d{4}-\d{2}-\d{2}$/.test(v) || (!isNaN(Date.parse(v)) && v.length >= 8 && /[\/\-]/.test(v)));
-            if (isDate) return 'DATE';
-
-            return 'TEXT';
-        }
-
-        // Main CSV Parsing Function using PapaParse
-        function parseCSVToDatabase(csvText) {
-            const delimiterVal = document.getElementById('delimiter-select').value;
-            const hasHeader = document.getElementById('has-header-check').checked;
-
-            const config = {
-                skipEmptyLines: true,
-                delimiter: delimiterVal === '\\t' ? '\t' : delimiterVal
-            };
-
-            const parsed = Papa.parse(csvText.trim(), config);
-            if (!parsed.data || parsed.data.length === 0) return;
-
-            let rawRows = parsed.data;
-            let headerRow = [];
-            let dataRows = [];
-
-            if (hasHeader) {
-                headerRow = rawRows[0];
-                dataRows = rawRows.slice(1);
-            } else {
-                const colCount = rawRows[0].length;
-                headerRow = Array.from({ length: colCount }, (_, i) => `field_${i + 1}`);
-                dataRows = rawRows;
-            }
-
-            // Normalize row lengths to match header length
-            const colCount = headerRow.length;
-            dataRows = dataRows.map(row => {
-                const normalized = [...row];
-                while (normalized.length < colCount) normalized.push('');
-                return normalized.slice(0, colCount);
-            });
-
-            // Build Column Schema Metadata
-            const usedNames = new Set();
-            appState.columns = headerRow.map((rawName, idx) => {
-                let dbName = sanitizeIdentifier(rawName, idx);
-                if (usedNames.has(dbName)) {
-                    dbName = `${dbName}_${idx + 1}`;
-                }
-                usedNames.add(dbName);
-
-                const colValues = dataRows.map(r => r[idx]);
-                const detectedType = inferColumnType(colValues);
-
-                return {
-                    id: idx,
-                    originalName: rawName || `Column ${idx + 1}`,
-                    dbName: dbName,
-                    type: detectedType,
-                    isPrimary: idx === 0 && (dbName === 'id' || dbName.endsWith('_id')),
-                    nullable: colValues.some(v => String(v).trim() === '')
-                };
-            });
-
-            appState.rows = dataRows;
-
-            // Reveal Output Dashboard and Render Views
-            document.getElementById('database-output-section').classList.remove('hidden');
-            refreshOutputs();
-        }
-
-        // Refresh all visual views & stats
-        function refreshOutputs() {
-            document.getElementById('stat-rows').textContent = appState.rows.length;
-            document.getElementById('stat-cols').textContent = appState.columns.length;
-
-            renderDatabaseGrid();
-            renderSchemaEditor();
-            generateSQLOutput();
-            generateJSONOutput();
-            lucide.createIcons();
-        }
-
-        // Switch Output Tab Views
-        function switchOutputView(viewName) {
-            appState.activeView = viewName;
-            const views = ['grid', 'schema', 'sql', 'json'];
-            
-            views.forEach(v => {
-                const el = document.getElementById(`view-${v}`);
-                const btn = document.getElementById(`view-btn-${v}`);
-                if (v === viewName) {
-                    el.classList.remove('hidden');
-                    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm flex items-center space-x-1.5 transition-all';
-                } else {
-                    el.classList.add('hidden');
-                    btn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 flex items-center space-x-1.5 transition-all';
-                }
-            });
-
-            const dlLabel = document.getElementById('download-btn-label');
-            if (viewName === 'json') {
-                dlLabel.textContent = 'Export Database (.JSON)';
-            } else {
-                dlLabel.textContent = 'Export Database (.SQL)';
-            }
-        }
-
-        // Render Interactive Database Grid
-        function renderDatabaseGrid() {
-            const thead = document.getElementById('db-table-head');
-            const tbody = document.getElementById('db-table-body');
-            const searchQuery = document.getElementById('grid-search-input').value.toLowerCase().trim();
-
-            // Render Headers with inline Type Selector
-            let headHTML = '<tr>';
-            headHTML += `<th class="py-3 px-3 bg-slate-100 border-r border-slate-200 text-center text-slate-400 w-12">#</th>`;
-            
-            appState.columns.forEach((col, colIdx) => {
-                const typeOptions = COLUMN_TYPES.map(t => 
-                    `<option value="${t.value}" ${col.type === t.value ? 'selected' : ''}>${t.value}</option>`
-                ).join('');
-
-                headHTML += `
-                    <th class="py-2.5 px-3 border-r border-slate-200 min-w-[160px] group">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center space-x-1.5 truncate">
-                                ${col.isPrimary ? '<i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-500 shrink-0" title="Primary Key"></i>' : ''}
-                                <span class="font-bold text-slate-800 truncate" title="${escapeHTML(col.dbName)}">${escapeHTML(col.dbName)}</span>
-                            </div>
-                            <select onchange="updateColumnType(${colIdx}, this.value)" class="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[10px] font-mono font-semibold text-brand-700 focus:outline-none focus:ring-1 focus:ring-brand-500 cursor-pointer">
-                                ${typeOptions}
-                            </select>
-                        </div>
-                    </th>
-                `;
-            });
-            headHTML += `<th class="py-2.5 px-3 text-center w-12 text-slate-400">Actions</th></tr>`;
-            thead.innerHTML = headHTML;
-
-            // Filter and Render Rows
-            let bodyHTML = '';
-            let visibleCount = 0;
-
-            appState.rows.forEach((row, rowIdx) => {
-                if (searchQuery) {
-                    const match = row.some(cell => String(cell).toLowerCase().includes(searchQuery));
-                    if (!match) return;
-                }
-                visibleCount++;
-
-                bodyHTML += `<tr class="hover:bg-brand-50/30 transition-colors group">`;
-                bodyHTML += `<td class="py-2 px-3 bg-slate-50/70 border-r border-slate-200 text-center font-mono text-[11px] text-slate-400">${rowIdx + 1}</td>`;
-
-                row.forEach((cellVal, colIdx) => {
-                    const colType = appState.columns[colIdx]?.type || 'TEXT';
-                    const formattedCell = formatCellDisplay(cellVal, colType);
-                    
-                    bodyHTML += `
-                        <td contenteditable="true" 
-                            onblur="updateCellValue(${rowIdx}, ${colIdx}, this.innerText)"
-                            class="py-2 px-3 border-r border-slate-200 focus:bg-brand-50 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-brand-500 whitespace-nowrap max-w-xs truncate">
-                            ${formattedCell}
-                        </td>
-                    `;
-                });
-
-                bodyHTML += `
-                    <td class="py-2 px-3 text-center">
-                        <button onclick="deleteRow(${rowIdx})" title="Delete Record" class="text-slate-400 hover:text-rose-600 transition-colors p-1 rounded">
-                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </td>
-                </tr>`;
-            });
-
-            if (visibleCount === 0) {
-                bodyHTML = `<tr><td colspan="${appState.columns.length + 2}" class="py-8 text-center text-slate-400 text-xs">No matching database records found.</td></tr>`;
-            }
-
-            tbody.innerHTML = bodyHTML;
-            lucide.createIcons();
-        }
-
-        // Format Cell Badge Display based on Database Column Type
-        function formatCellDisplay(val, type) {
-            const str = String(val ?? '').trim();
-            if (str === '') return `<span class="text-slate-300 italic text-[11px]">NULL</span>`;
-
-            if (type === 'BOOLEAN') {
-                const isTrue = /^(true|yes|1)$/i.test(str);
-                return isTrue 
-                    ? `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-100 text-emerald-800">true</span>`
-                    : `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">false</span>`;
-            }
-            if (type === 'EMAIL') {
-                return `<span class="text-brand-600 underline decoration-brand-200">${escapeHTML(str)}</span>`;
-            }
-            if (type === 'URL') {
-                return `<span class="text-sky-600 underline decoration-sky-200">${escapeHTML(str)}</span>`;
-            }
-            if (type === 'INTEGER' || type === 'DECIMAL') {
-                return `<span class="font-mono text-slate-800">${escapeHTML(str)}</span>`;
-            }
-            return escapeHTML(str);
-        }
-
-        // Render Schema Editor Table
-        function renderSchemaEditor() {
-            const tbody = document.getElementById('schema-table-body');
-            tbody.innerHTML = appState.columns.map((col, idx) => {
-                const sampleVal = appState.rows[0] ? appState.rows[0][idx] : '';
-                const typeOptions = COLUMN_TYPES.map(t => 
-                    `<option value="${t.value}" ${col.type === t.value ? 'selected' : ''}>${t.label}</option>`
-                ).join('');
-
-                return `
-                    <tr class="hover:bg-slate-50">
-                        <td class="py-3 px-4 font-mono text-slate-400">${idx + 1}</td>
-                        <td class="py-3 px-4 font-medium text-slate-700">${escapeHTML(col.originalName)}</td>
-                        <td class="py-3 px-4">
-                            <input type="text" value="${escapeHTML(col.dbName)}" onchange="updateColumnName(${idx}, this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1 font-mono text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500">
-                        </td>
-                        <td class="py-3 px-4">
-                            <select onchange="updateColumnType(${idx}, this.value)" class="border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                                ${typeOptions}
-                            </select>
-                        </td>
-                        <td class="py-3 px-4">
-                            <input type="checkbox" ${col.isPrimary ? 'checked' : ''} onchange="togglePrimaryKey(${idx}, this.checked)" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
-                        </td>
-                        <td class="py-3 px-4">
-                            <input type="checkbox" ${col.nullable ? 'checked' : ''} onchange="toggleNullable(${idx}, this.checked)" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
-                        </td>
-                        <td class="py-3 px-4 font-mono text-slate-500 truncate max-w-[180px]">${escapeHTML(String(sampleVal))}</td>
-                    </tr>
-                `;
-            }).join('');
-        }
-
-        // Schema & Data Mutation Handlers
-        function updateColumnType(colIdx, newType) {
-            appState.columns[colIdx].type = newType;
-            refreshOutputs();
-        }
-
-        function updateColumnName(colIdx, newName) {
-            appState.columns[colIdx].dbName = sanitizeIdentifier(newName, colIdx);
-            refreshOutputs();
-        }
-
-        function togglePrimaryKey(colIdx, isChecked) {
-            appState.columns.forEach((c, i) => {
-                c.isPrimary = (i === colIdx) ? isChecked : false;
-            });
-            refreshOutputs();
-        }
-
-        function toggleNullable(colIdx, isChecked) {
-            appState.columns[colIdx].nullable = isChecked;
-            generateSQLOutput();
-        }
-
-        function updateCellValue(rowIdx, colIdx, newText) {
-            const cleaned = newText.trim() === 'NULL' ? '' : newText.trim();
-            appState.rows[rowIdx][colIdx] = cleaned;
-            generateSQLOutput();
-            generateJSONOutput();
-        }
-
-        function addNewRow() {
-            const emptyRow = appState.columns.map(() => '');
-            appState.rows.push(emptyRow);
-            refreshOutputs();
-            showToast('Added a new empty record at the bottom of the database.');
-        }
-
-        function deleteRow(rowIdx) {
-            appState.rows.splice(rowIdx, 1);
-            refreshOutputs();
-        }
-
-        // Generate SQL Script (CREATE TABLE + INSERT INTO)
-        function generateSQLOutput() {
-            if (appState.columns.length === 0) return;
-
-            const dialect = document.getElementById('sql-dialect-select').value;
-            const rawTable = document.getElementById('table-name-input').value.trim() || 'my_database_table';
-            const tableName = sanitizeIdentifier(rawTable, 0);
-            const q = dialect === 'mysql' ? '`' : '"';
-
-            // Map internal types to SQL dialect types
-            const mapSQLType = (type) => {
-                switch (type) {
-                    case 'INTEGER': return 'INT';
-                    case 'DECIMAL': return 'DECIMAL(12, 2)';
-                    case 'BOOLEAN': return dialect === 'sqlite' ? 'INTEGER' : 'BOOLEAN';
-                    case 'DATE': return 'DATE';
-                    case 'EMAIL':
-                    case 'URL': return 'VARCHAR(255)';
-                    default: return 'TEXT';
-                }
-            };
-
-            let sql = `-- Generated by DataStack CSV to Database Converter\n`;
-            sql += `-- Dialect: ${dialect.toUpperCase()} | Records: ${appState.rows.length}\n\n`;
-            sql += `CREATE TABLE ${q}${tableName}${q} (\n`;
-
-            const colDefs = appState.columns.map(col => {
-                let def = `    ${q}${col.dbName}${q} ${mapSQLType(col.type)}`;
-                if (col.isPrimary) def += ` PRIMARY KEY`;
-                else if (!col.nullable) def += ` NOT NULL`;
-                return def;
-            });
-
-            sql += colDefs.join(',\n');
-            sql += `\n);\n\n`;
-
-            // Generate INSERT statements
-            if (appState.rows.length > 0) {
-                const colList = appState.columns.map(c => `${q}${c.dbName}${q}`).join(', ');
-                sql += `INSERT INTO ${q}${tableName}${q} (${colList}) VALUES\n`;
-
-                const valueRows = appState.rows.map(row => {
-                    const formattedVals = row.map((val, idx) => {
-                        const str = String(val ?? '').trim();
-                        const type = appState.columns[idx].type;
-                        if (str === '') return 'NULL';
-
-                        if (type === 'INTEGER' || type === 'DECIMAL') {
-                            return isNaN(Number(str)) ? `'${str.replace(/'/g, "''")}'` : Number(str);
-                        }
-                        if (type === 'BOOLEAN') {
-                            const isTrue = /^(true|yes|1)$/i.test(str);
-                            if (dialect === 'sqlite') return isTrue ? '1' : '0';
-                            return isTrue ? 'TRUE' : 'FALSE';
-                        }
-                        return `'${str.replace(/'/g, "''")}'`;
-                    });
-                    return `    (${formattedVals.join(', ')})`;
-                });
-
-                sql += valueRows.join(',\n') + ';\n';
-            }
-
-            document.getElementById('sql-code-output').textContent = sql;
-        }
-
-        // Generate Structured JSON Output
-        function generateJSONOutput() {
-            if (appState.columns.length === 0) return;
-
-            const format = document.getElementById('json-format-select').value;
-            const tableName = sanitizeIdentifier(document.getElementById('table-name-input').value || 'database_table', 0);
-
-            const typedRecords = appState.rows.map(row => {
-                const obj = {};
-                appState.columns.forEach((col, idx) => {
-                    const raw = String(row[idx] ?? '').trim();
-                    if (raw === '') {
-                        obj[col.dbName] = null;
-                    } else if (col.type === 'INTEGER') {
-                        obj[col.dbName] = parseInt(raw, 10) || 0;
-                    } else if (col.type === 'DECIMAL') {
-                        obj[col.dbName] = parseFloat(raw) || 0.0;
-                    } else if (col.type === 'BOOLEAN') {
-                        obj[col.dbName] = /^(true|yes|1)$/i.test(raw);
-                    } else {
-                        obj[col.dbName] = raw;
-                    }
-                });
-                return obj;
-            });
-
-            let outputObj = typedRecords;
-            if (format === 'schema_data') {
-                outputObj = {
-                    table: tableName,
-                    recordCount: typedRecords.length,
-                    schema: appState.columns.map(c => ({
-                        column: c.dbName,
-                        type: c.type,
-                        primaryKey: c.isPrimary,
-                        nullable: c.nullable
-                    })),
-                    records: typedRecords
-                };
-            }
-
-            document.getElementById('json-code-output').textContent = JSON.stringify(outputObj, null, 2);
-        }
-
-        // Download Handler
-        function downloadActiveExport() {
-            if (appState.activeView === 'json') {
-                downloadFile('json');
-            } else {
-                downloadFile('sql');
-            }
-        }
-
-        function downloadFile(ext) {
-            const tableName = sanitizeIdentifier(document.getElementById('table-name-input').value || 'database', 0);
-            const content = ext === 'json' 
-                ? document.getElementById('json-code-output').textContent 
-                : document.getElementById('sql-code-output').textContent;
-            
-            const mimeType = ext === 'json' ? 'application/json' : 'application/sql';
-            const blob = new Blob([content], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `${tableName}.${ext}`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-
-            showToast(`Downloaded ${tableName}.${ext}`);
-        }
-
-        // Copy Code using execCommand fallback for iframe compatibility
-        function copyCodeToClipboard(elementId) {
-            const text = document.getElementById(elementId).textContent;
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
-            try {
-                document.execCommand('copy');
-                showToast('Copied to clipboard!');
-            } catch (err) {
-                showToast('Failed to copy text.');
-            }
-            document.body.removeChild(textarea);
-        }
-
-        // Toast Helper Functions
-        function showToast(msg) {
-            const banner = document.getElementById('toast-banner');
-            document.getElementById('toast-message').textContent = msg;
-            banner.classList.remove('hidden');
-        }
-
-        function hideToast() {
-            document.getElementById('toast-banner').classList.add('hidden');
-        }
-
-        // HTML Escaping Utility
-        function escapeHTML(str) {
-            return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
-        }
-    </script>
+        el.resultPreview.value = state.outputContent;
+        el.resultBox.classList.add("visible");
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.lang = btn.dataset.lang;
+        renderUI();
+      });
+    });
+
+    [el.tabToSql, el.tabFromSql].forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const nextMode = tab.dataset.mode;
+        if (state.mode === nextMode) return;
+        state.mode = nextMode;
+        state.target = nextMode === "toSql" ? "sqlite" : "csv";
+        state.outputExt = nextMode === "toSql" ? "sql" : "csv";
+        state.fileName = "";
+        state.fileContent = "";
+        state.outputContent = "";
+        el.fileInput.value = "";
+        el.resultBox.classList.remove("visible");
+        clearStatus();
+        renderUI();
+      });
+    });
+
+    el.dropzone.addEventListener("click", () => el.fileInput.click());
+
+    el.fileInput.addEventListener("change", (e) => {
+      if (e.target.files && e.target.files[0]) {
+        handleFile(e.target.files[0]);
+      }
+    });
+
+    el.dropzone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      el.dropzone.classList.add("dragover");
+    });
+
+    el.dropzone.addEventListener("dragleave", () => {
+      el.dropzone.classList.remove("dragover");
+    });
+
+    el.dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      el.dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        handleFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    el.convertBtn.addEventListener("click", runConversion);
+    el.clearBtn.addEventListener("click", clearAll);
+
+    el.copyBtn.addEventListener("click", async () => {
+      if (!state.outputContent) return;
+      await navigator.clipboard.writeText(state.outputContent);
+      const t = i18n[state.lang];
+      el.copyBtn.textContent = t.copied;
+      setTimeout(() => {
+        el.copyBtn.textContent = t.copy;
+      }, 1500);
+    });
+
+    el.downloadBtn.addEventListener("click", () => {
+      if (!state.outputContent) return;
+      const bom = "\uFEFF";
+      const blob = new Blob([bom + state.outputContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const baseName = (state.fileName || "converted").replace(/\.[^.]+$/, "");
+      a.href = url;
+      a.download = `${baseName}_${state.target}.${state.outputExt}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    renderUI();
+  </script>
 </body>
 </html>
